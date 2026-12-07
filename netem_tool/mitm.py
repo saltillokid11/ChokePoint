@@ -87,8 +87,11 @@ class MitmProxyManager:
         if os.environ.get("SUDO_USER"):
             candidates.insert(0, Path(f"/home/{os.environ['SUDO_USER']}/.mitmproxy/mitmproxy-ca-cert.pem"))
         for path in candidates:
-            if path.exists():
-                return path
+            try:
+                if path.exists():
+                    return path
+            except OSError:
+                continue
         return None
 
     def start(self, save_flows: bool = True) -> dict[str, Any]:
