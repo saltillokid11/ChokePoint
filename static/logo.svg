@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="ChokePoint Logo">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b2545" />
+      <stop offset="55%" stop-color="#134074" />
+      <stop offset="100%" stop-color="#1d5fa7" />
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+    <linearGradient id="wall-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded badge background -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg-grad)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="2.5" />
+
+  <!-- Subtle grid rings -->
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#60a5fa" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="4 4" />
+
+  <!-- Top & bottom chokepoint funnel walls -->
+  <path d="M 24 28 L 54 50 L 74 50 L 104 28" fill="none" stroke="url(#wall-grad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 24 100 L 54 78 L 74 78 L 104 100" fill="none" stroke="url(#wall-grad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Horizontal packet stream line -->
+  <line x1="20" y1="64" x2="108" y2="64" stroke="url(#accent-grad)" stroke-width="4" stroke-linecap="round" stroke-opacity="0.85" />
+
+  <!-- Incoming & outgoing packet nodes -->
+  <circle cx="28" cy="64" r="5.5" fill="#38bdf8" />
+  <circle cx="100" cy="64" r="5.5" fill="#22d3ee" />
+
+  <!-- Central chokepoint control valve / inspection node -->
+  <circle cx="64" cy="64" r="14" fill="#0b2545" stroke="#38bdf8" stroke-width="3.5" />
+  <circle cx="64" cy="64" r="6" fill="#22d3ee" />
+
+  <!-- Subtle Wi-Fi wave arcs above & below the central node -->
+  <path d="M 55 36 A 14 14 0 0 1 73 36" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-opacity="0.9" />
+  <path d="M 48 29 A 23 23 0 0 1 80 29" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.55" />
+</svg>

@@ -1,6 +1,12 @@
-# ChokePoint
+<p align="center">
+  <img src="static/logo.svg" alt="ChokePoint Logo" width="112" height="112" />
+</p>
 
-**Turn a Raspberry Pi — or any Linux machine with Ethernet + Wi-Fi — into an inline Wi-Fi Access Point for real-world network emulation, packet capture, and automated traffic analysis.**
+<h1 align="center">ChokePoint</h1>
+
+<p align="center">
+  <strong>Turn a Raspberry Pi — or any Linux machine with Ethernet + Wi-Fi — into an inline Wi-Fi Access Point for real-world network emulation, packet capture, and automated traffic analysis.</strong>
+</p>
 
 ChokePoint sits transparently between your test devices (phones, tablets, VR headsets, IoT hardware, laptops, consoles) and the internet. Because every packet physically traverses your Linux host, you can:
 
