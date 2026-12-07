@@ -25,6 +25,10 @@ ChokePoint sits transparently between your test devices (phones, tablets, VR hea
 - **Inspect decrypted HTTPS payloads on demand** — optional one-click transparent `mitmproxy` toggle (`mitmweb` UI + CA cert download + setup guide).
 - **Control everything from any browser on your LAN** — responsive FastAPI Web UI (with Light & Dark Mode) plus a complete suite of CLI shell aliases.
 
+<p align="center">
+  <img src="docs/screenshots/dashboard-dark.png" alt="ChokePoint Web UI — Dark Mode & PCAP Summary" width="900" />
+</p>
+
 ---
 
 ## Table of Contents
@@ -154,6 +158,13 @@ For manual steps and distro-specific notes, see [SETUP.md](SETUP.md).
 ## Web UI Walkthrough
 
 ChokePoint's browser UI uses a two-panel layout with a **Dark Mode** toggle in the top bar alongside live `systemd` service health pills (`hostapd`, `dnsmasq`, `nftables`, `setup-ifb0`).
+
+<details>
+<summary>View Light Mode &amp; Reference Guide screenshot</summary>
+<p align="center">
+  <img src="docs/screenshots/dashboard-light.png" alt="ChokePoint Web UI — Light Mode & Reference Guide" width="900" />
+</p>
+</details>
 
 ### Left Panel — Live Controls
 1. **Connected Devices** — Lists every client on the AP (MAC address, IP, hostname, connection duration) so you can verify only your target test device is generating traffic.
