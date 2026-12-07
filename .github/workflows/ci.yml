@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate shell scripts & CLI aliases
+        run: |
+          bash -n setup.sh
+          bash -n launch_ui.sh
+          bash -n scripts/setup-ifb0.sh
+          bash -n scripts/network_aliases.sh
+          bash -c 'source ./scripts/network_aliases.sh && type ap-boot tcstatus tcclear profile-good profile-bad cap-ingress cap-egress cap-combined blackout-now blackout-loop blackout-clear mitm-start mitm-stop pcap-summary md-to-pdf >/dev/null'
+
+      - name: Run pytest suite
+        run: pytest -v

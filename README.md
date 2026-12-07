@@ -5,6 +5,14 @@
 <h1 align="center">ChokePoint</h1>
 
 <p align="center">
+  <a href="https://github.com/saltillokid11/ChokePoint/actions/workflows/ci.yml">
+    <img src="https://github.com/saltillokid11/ChokePoint/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+  </a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Raspberry%20Pi-0f355c?logo=linux&logoColor=white" alt="Platform: Linux | Raspberry Pi" />
+</p>
+
+<p align="center">
   <strong>Turn a Raspberry Pi — or any Linux machine with Ethernet + Wi-Fi — into an inline Wi-Fi Access Point for real-world network emulation, packet capture, and automated traffic analysis.</strong>
 </p>
 
