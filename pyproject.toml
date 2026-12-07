@@ -1,0 +1,9 @@
+[project]
+name = "chokepoint"
+version = "1.0.0"
+description = "ChokePoint — Linux Wi-Fi AP Network Emulator, Packet Capture & Automated Traffic Analyzer"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

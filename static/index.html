@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChokePoint — Network Emulator &amp; Packet Capture</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>ChokePoint</h1>
+          <div id="iface-subtitle" class="subtitle">Loading interfaces…</div>
+        </div>
+      </div>
+      <span id="dry-run-badge" class="badge badge-warn hidden">DRY-RUN MODE</span>
+    </div>
+    <div class="topbar-right">
+      <div id="service-pills" class="service-pills"></div>
+      <label class="theme-toggle" title="Toggle Dark Mode">
+        <input type="checkbox" id="dark-mode-toggle" />
+        <span>Dark Mode</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT PANEL: CONTROLS -->
+    <section class="panel panel-left">
+      <!-- Connected Devices -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Connected Devices</h2>
+          <div class="card-actions">
+            <span id="device-count" class="muted-text">0 devices connected</span>
+            <button id="btn-refresh-devices" class="btn btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap compact-table">
+          <table>
+            <thead>
+              <tr>
+                <th>MAC Address</th>
+                <th>IP</th>
+                <th>Hostname</th>
+                <th>Connected</th>
+              </tr>
+            </thead>
+            <tbody id="devices-tbody">
+              <tr><td colspan="4" class="empty-cell">No devices detected</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Network Monitor -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Network Monitor</h2>
+          <button id="btn-refresh-tc" class="btn btn-sm">Refresh TC Rules</button>
+        </div>
+        <div class="monitor-row">
+          <div class="rate-pill">
+            <span class="rate-label">&#8595; RX</span>
+            <span id="rx-rate" class="rate-value">0.0 KB/s</span>
+          </div>
+          <div class="rate-pill">
+            <span class="rate-label">&#8593; TX</span>
+            <span id="tx-rate" class="rate-value">0.0 KB/s</span>
+          </div>
+          <div class="rate-pill rate-pill-wide">
+            <span class="rate-label">Active Shaping</span>
+            <span id="active-throttle-summary" class="rate-value-sm">Unthrottled</span>
+          </div>
+        </div>
+        <details id="tc-rules-details" class="tc-details">
+          <summary>View Active <code>tc</code> Rules</summary>
+          <pre id="tc-rules-pre" class="code-box">Loading…</pre>
+        </details>
+      </div>
+
+      <!-- Network Settings -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Network Settings</h2>
+          <span class="muted-text">0 = disabled</span>
+        </div>
+        <form id="throttle-form" class="settings-grid">
+          <label>
+            <span>Download Speed (Mbps)</span>
+            <input type="number" step="0.1" min="0" max="10000" id="download_mbps" value="0" />
+          </label>
+          <label>
+            <span>Upload Speed (Mbps)</span>
+            <input type="number" step="0.1" min="0" max="10000" id="upload_mbps" value="0" />
+          </label>
+          <label>
+            <span>Delay (ms)</span>
+            <input type="number" step="1" min="0" max="30000" id="delay_ms" value="0" />
+          </label>
+          <label>
+            <span>Jitter (ms)</span>
+            <input type="number" step="1" min="0" max="10000" id="jitter_ms" value="0" />
+          </label>
+          <label>
+            <span>Packet Loss (%)</span>
+            <input type="number" step="0.1" min="0" max="100" id="loss_pct" value="0" />
+          </label>
+          <label>
+            <span>Reordering (%)</span>
+            <input type="number" step="0.1" min="0" max="100" id="reorder_pct" value="0" />
+          </label>
+          <label>
+            <span>Duplication (%)</span>
+            <input type="number" step="0.1" min="0" max="100" id="duplicate_pct" value="0" />
+          </label>
+          <label>
+            <span>Corruption (%)</span>
+            <input type="number" step="0.1" min="0" max="100" id="corrupt_pct" value="0" />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Apply Settings</button>
+            <button type="button" id="btn-reset-throttle" class="btn">Reset All</button>
+          </div>
+        </form>
+        <div class="presets-row">
+          <span class="presets-label">Quick Presets:</span>
+          <button type="button" class="btn btn-sm" data-preset="good">Good</button>
+          <button type="button" class="btn btn-sm" data-preset="bad">Bad</button>
+          <button type="button" class="btn btn-sm" data-preset="clear">Clear</button>
+        </div>
+      </div>
+
+      <!-- Intermittent Blackout / Drop Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Intermittent Blackout Simulator</h2>
+          <span id="blackout-badge" class="cap-badge cap-idle">Idle</span>
+        </div>
+        <div class="blackout-grid">
+          <label>
+            <span>Drop Duration (sec)</span>
+            <input type="number" step="0.5" min="0.5" max="3600" id="blackout-drop-sec" value="5" />
+          </label>
+          <label>
+            <span>Online Interval (sec)</span>
+            <input type="number" step="1" min="0" max="86400" id="blackout-interval-sec" value="30" />
+          </label>
+          <label>
+            <span>Cycles (0 = ∞)</span>
+            <input type="number" step="1" min="0" max="10000" id="blackout-cycles" value="0" />
+          </label>
+        </div>
+        <div class="card-actions" style="margin-top: 10px;">
+          <button id="btn-blackout-start" class="btn btn-sm btn-primary">Start Blackout Loop</button>
+          <button id="btn-blackout-once" class="btn btn-sm">Drop Now (One-Shot)</button>
+          <button id="btn-blackout-stop" class="btn btn-sm btn-danger" disabled>Stop &amp; Restore</button>
+        </div>
+      </div>
+
+      <!-- Packet Capture -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Packet Capture</h2>
+          <div class="card-actions">
+            <button id="btn-start-both" class="btn btn-sm btn-primary">Start Both</button>
+            <button id="btn-stop-both" class="btn btn-sm btn-danger">Stop All</button>
+          </div>
+        </div>
+        <div class="capture-opts">
+          <label class="field-inline">
+            <span>Session Label:</span>
+            <input type="text" id="capture-label" placeholder="e.g. TEST" maxlength="48" />
+          </label>
+          <div class="autostop-row">
+            <span>Auto-stop after</span>
+            <input type="number" id="autostop-sec" min="0" max="86400" value="0" class="input-xs" />
+            <span>sec or</span>
+            <input type="number" id="autostop-mb" min="0" max="10000" step="1" value="0" class="input-xs" />
+            <span>MB <em class="muted-text">(0 = no limit)</em></span>
+          </div>
+        </div>
+
+        <div class="capture-channel">
+          <div class="capture-channel-row">
+            <div>
+              <strong>Ingress (Download):</strong>
+              <span id="ingress-status" class="cap-badge cap-stopped">Stopped</span>
+            </div>
+            <button id="btn-toggle-ingress" class="btn btn-sm">Start Ingress Capture</button>
+          </div>
+          <div id="ingress-file" class="capture-path"></div>
+        </div>
+
+        <div class="capture-channel">
+          <div class="capture-channel-row">
+            <div>
+              <strong>Egress (Upload):</strong>
+              <span id="egress-status" class="cap-badge cap-stopped">Stopped</span>
+            </div>
+            <button id="btn-toggle-egress" class="btn btn-sm">Start Egress Capture</button>
+          </div>
+          <div id="egress-file" class="capture-path"></div>
+        </div>
+
+        <div class="capture-channel">
+          <div class="capture-channel-row">
+            <div>
+              <strong>Combined (Bidirectional):</strong>
+              <span id="combined-status" class="cap-badge cap-stopped">Stopped</span>
+            </div>
+            <button id="btn-toggle-combined" class="btn btn-sm">Start Combined Capture</button>
+          </div>
+          <div id="combined-file" class="capture-path"></div>
+        </div>
+      </div>
+
+      <!-- HTTPS Inspection (mitmproxy) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>HTTPS Inspection (mitmproxy)</h2>
+          <span id="mitm-badge" class="cap-badge cap-stopped">Stopped</span>
+        </div>
+        <div class="mitm-row">
+          <label class="theme-toggle">
+            <input type="checkbox" id="mitm-save-flows" checked />
+            <span>Save <code>.mitm</code> flows to <code>sessions/</code></span>
+          </label>
+          <div class="card-actions">
+            <button id="btn-toggle-mitm" class="btn btn-sm btn-primary">Enable mitmproxy</button>
+            <a id="btn-open-mitmweb" class="btn btn-sm hidden" target="_blank" rel="noopener">Open mitmweb UI</a>
+            <a id="btn-download-mitm-cert" class="btn btn-sm" href="/api/mitm/cert" download>CA Cert</a>
+            <button id="btn-open-mitm-guide" class="btn btn-sm">Setup Guide</button>
+          </div>
+        </div>
+        <div id="mitm-info" class="capture-path"></div>
+      </div>
+
+      <!-- Status Log -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Status Log</h2>
+          <button id="btn-clear-logs" class="btn btn-sm">Clear Log</button>
+        </div>
+        <pre id="status-log" class="log-box"></pre>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: TABS (REFERENCE GUIDE & PCAP SUMMARY) -->
+    <section class="panel panel-right">
+      <div class="card card-full">
+        <div class="tabs-bar">
+          <button class="tab-btn active" data-tab="reference">Reference Guide</button>
+          <button class="tab-btn" data-tab="pcap">PCAP Summary</button>
+        </div>
+
+        <!-- Reference Guide Tab -->
+        <div id="tab-reference" class="tab-content active">
+          <div id="reference-container" class="reference-body">Loading reference guide…</div>
+        </div>
+
+        <!-- PCAP Summary Tab -->
+        <div id="tab-pcap" class="tab-content">
+          <div class="sub-section">
+            <div class="sub-header">
+              <h3>Session Files (<code>.pcap</code>)</h3>
+              <div class="card-actions">
+                <span id="pcap-count" class="muted-text">0 file(s) found</span>
+                <button id="btn-refresh-pcaps" class="btn btn-sm">Refresh</button>
+                <button id="btn-generate-summary" class="btn btn-sm btn-primary" disabled>Generate Summary</button>
+              </div>
+            </div>
+            <div class="table-wrap file-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Size</th>
+                    <th>Captured</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="pcaps-tbody">
+                  <tr><td colspan="4" class="empty-cell">No .pcap files in sessions/</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="job-status-line" class="job-status"></div>
+          </div>
+
+          <div class="sub-section">
+            <div class="sub-header">
+              <h3>Output</h3>
+              <button id="btn-clear-summary-out" class="btn btn-sm">Clear Output</button>
+            </div>
+            <pre id="summary-output" class="output-box">Select a .pcap file above and click "Generate Summary".</pre>
+          </div>
+
+          <div class="sub-section">
+            <div class="sub-header">
+              <h3>Summary Reports (<code>.md</code>)</h3>
+              <div class="card-actions">
+                <button id="btn-refresh-reports" class="btn btn-sm">Refresh</button>
+                <button id="btn-open-report" class="btn btn-sm btn-primary" disabled>Open</button>
+                <button id="btn-export-pdf-selected" class="btn btn-sm" disabled>Export to PDF</button>
+              </div>
+            </div>
+            <div class="table-wrap file-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Generated</th>
+                    <th>PDF</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody">
+                  <tr><td colspan="3" class="empty-cell">No summary reports yet</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- REPORT PREVIEW MODAL -->
+  <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-title">Report Preview</h2>
+        <div class="card-actions">
+          <button id="btn-modal-toggle-raw" class="btn btn-sm">Raw Markdown</button>
+          <a id="btn-modal-download-md" class="btn btn-sm" download>Download .md</a>
+          <button id="btn-modal-export-pdf" class="btn btn-sm btn-primary">Export to PDF</button>
+          <a id="btn-modal-download-pdf" class="btn btn-sm hidden" download>Download PDF</a>
+          <button id="btn-modal-close" class="btn btn-sm">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="modal-rendered" class="md-rendered"></div>
+        <pre id="modal-raw" class="md-raw hidden"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

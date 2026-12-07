@@ -1,0 +1,39 @@
+{
+  "wan_interface": "eth0",
+  "ap_interface": "wlan0",
+  "ifb_interface": "ifb0",
+  "ap_ssid": "ChokePointAP",
+  "ap_ip": "192.168.60.1",
+  "ap_subnet": "192.168.60.0/24",
+  "dhcp_range_start": "192.168.60.50",
+  "dhcp_range_end": "192.168.60.150",
+  "dnsmasq_leases_path": "/var/lib/misc/dnsmasq.leases",
+  "sessions_dir": "sessions",
+  "web_host": "0.0.0.0",
+  "web_port": 8080,
+  "mitm_port": 8081,
+  "mitm_web_port": 8082,
+  "dry_run": false,
+  "presets": {
+    "good": {
+      "download_mbps": 10.0,
+      "upload_mbps": 5.0,
+      "delay_ms": 50.0,
+      "jitter_ms": 10.0,
+      "loss_pct": 1.0,
+      "reorder_pct": 0.0,
+      "duplicate_pct": 0.0,
+      "corrupt_pct": 0.0
+    },
+    "bad": {
+      "download_mbps": 8.0,
+      "upload_mbps": 2.0,
+      "delay_ms": 250.0,
+      "jitter_ms": 50.0,
+      "loss_pct": 3.0,
+      "reorder_pct": 0.0,
+      "duplicate_pct": 0.0,
+      "corrupt_pct": 0.0
+    }
+  }
+}

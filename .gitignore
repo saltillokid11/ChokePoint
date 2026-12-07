@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Runtime / generated
+sessions/*.pcap
+sessions/*.pcapng
+sessions/*.md
+sessions/*.pdf
+sessions/*.mitm
+config.local.json
+
+# Large media
+*.mp4
+*.mov
+*.mkv
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
